@@ -5,6 +5,7 @@ import logging
 import streamlit as st
 
 from juiceflow.database.migrations import run_migrations
+from juiceflow.services.starter_menu import seed_starter_menu
 from juiceflow.ui.navigation import render_navigation
 from juiceflow.ui.pages.settings import render_settings_page
 from juiceflow.ui.pages.categories import render_categories_page
@@ -25,8 +26,13 @@ st.set_page_config(page_title="JuiceFlow", page_icon="🍊", layout="wide", init
 apply_theme()
 logger = logging.getLogger(__name__)
 
-try:
+@st.cache_resource
+def initialize_database():
     run_migrations()
+    seed_starter_menu()
+
+try:
+    initialize_database()
 except Exception:
     logger.exception("JuiceFlow startup failed while initializing database migrations")
     st.error("JuiceFlow could not initialize its local data store. Please contact your administrator.")
